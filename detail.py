@@ -108,7 +108,7 @@ def guide(model, weights, image, mask):
 
 
 class AnimaStudioDetail:
-    CATEGORY = "anima-studio"
+    CATEGORY = "Anima Studio"
     FUNCTION = "detail"
     RETURN_TYPES = ("IMAGE",)
 
@@ -193,7 +193,7 @@ class AnimaStudioDetail:
 class AnimaStudioSpots:
     """Tints what the detailer would change and tells the page where the spots are."""
 
-    CATEGORY = "anima-studio"
+    CATEGORY = "Anima Studio"
     FUNCTION = "show"
     RETURN_TYPES = ("IMAGE",)
     OUTPUT_NODE = True
