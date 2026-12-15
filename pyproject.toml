@@ -1,15 +1,18 @@
 [project]
-name = "comfyui-anima-studio"
-description = "A control page for generating with Anima models: prompts and lists, regional prompter, canvas, character reference, LoRA library, detailer, inpaint, upscale. Russian and English."
-version = "2.2.1"
+name = "comfyui-anima-studio-nodes"
+description = "Anima Studio workflow nodes for ComfyUI. Model loader, prompt templates, generation, masked redraw, regions, detailer and tagging."
+version = "2.3.0"
 license = { file = "LICENSE" }
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = ["onnxruntime"]
+dependencies = []
+
+[project.optional-dependencies]
+tagger = ["onnxruntime"]
 
 [project.urls]
-Repository = "https://github.com/ertyased/comfyui-anima-studio"
+Repository = "https://github.com/Veever-Shamet/comfyui-anima-studio"
+Upstream = "https://github.com/ertyased/comfyui-anima-studio"
 
 [tool.comfy]
-PublisherId = "erty9"
-DisplayName = "Anima Studio"
+DisplayName = "Anima Studio Nodes"
