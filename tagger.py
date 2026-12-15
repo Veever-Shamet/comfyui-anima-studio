@@ -67,7 +67,7 @@ def pick(tags, scores, threshold, character_threshold):
 
 
 class AnimaStudioTagger:
-    CATEGORY = "anima-studio"
+    CATEGORY = "Anima Studio"
     FUNCTION = "tag"
     RETURN_TYPES = ("STRING",)
 
