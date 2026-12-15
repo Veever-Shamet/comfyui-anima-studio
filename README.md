@@ -1,4 +1,63 @@
-# Anima Studio
+# Anima Studio Nodes for ComfyUI
+
+[Anima Studio 2.2.1](https://github.com/ertyased/comfyui-anima-studio/tree/27f0b7d) をもとに、ComfyUI のキャンバス上で生成できるようにしたフォークです。ComfyUI 0.49.0 で動作を確認しています。
+
+## 使い方
+
+1. `ComfyUI/custom_nodes` で `git clone https://github.com/Veever-Shamet/comfyui-anima-studio.git` を実行します。元の Studio と同じノード ID を使うので、同時に有効にするのは片方だけにしてください。
+2. ComfyUI を再起動し、[Anima-Studio.json](Anima-Studio.json) をキャンバスにドロップします。ノード検索では `Anima Studio` と入力してください。
+3. **Anima Studio Loader → Anima Studio Generate → Preview Image** の順につながっています。プロンプトを編集し、実行してください。保存する場合は Generate の `IMAGE` を **Save Image** に接続します。
+
+| ノード | 用途 |
+| --- | --- |
+| Anima Studio Loader | Anima のモデル、テキストエンコーダ、VAE を読み込みます。各出力は標準のノードでも使えます。 |
+| Anima Studio Generate | テキストから生成し、`IMAGE` と `LATENT` を出力します。`image` に画像をつなぐと再描画、`mask` もつなぐと白い部分だけ再描画します。 |
+| Anima Studio Prompt | テンプレートを展開し、正負のプロンプトを `STRING` で出力します。標準の CLIP Text Encode と組み合わせて使えます。 |
+| Anima Studio Regions | マスクごとに文章を指定します。出力の `model` と `positive` を Generate の `model` と `positive_override` に接続します。 |
+| Anima Studio Detailer / Detailer Spots | マスクで指定した領域を高解像度で描き直すか、処理対象を色付きで確認します。 |
+| Anima Studio Tagger | WD タガーで画像からタグを抽出します。この機能のみ WD モデルと `onnxruntime` が必要です。 |
+
+**モデル選択**　`(auto)` は下表のファイルをサブフォルダも含めて探します。ファイル名の大文字と小文字、ハイフン、アンダースコア、空白、ピリオドの違いは無視します。別のモデルを使うときはプルダウンで明示的に選択します。ノードはモデルをダウンロードしません。
+
+| ComfyUI のモデルフォルダ | 自動選択の優先順 |
+| --- | --- |
+| `models/diffusion_models` | `anima-aesthetic-v1.1.safetensors` → `anima-base-v1.0.safetensors` |
+| `models/text_encoders` または `models/clip` | `qwen_3_06b_base.safetensors` |
+| `models/vae` | `qwen_image_vae.safetensors` → `wan_2.1_vae.safetensors` |
+
+**再描画と拡大**　画像は指定サイズに合わせて中央で切り抜きます。元の構図を保つ場合は縦横比を合わせ、`denoise` を小さくします。マスクは元画像と同じ縦横比にします。マスク外の画素を保つ合成は `IMAGE` 出力に適用されます。画像入力がない場合の denoise は 1.0 です。
+
+**LoRA と ControlNet**　LoRA は Loader と Generate の間に標準の Load LoRA を挟みます。ControlNet の出力は `positive_override` と `negative_override` につなぎます。接続した側のテキスト欄は使われません。
+
+## テンプレート
+
+Generate と Prompt の両方で使えます。例えば `a {animal} in a {red|blue} scarf, {>weather}` と入力し、`lists` に次の内容を貼り付けます。
+
+```text
+[animal]
+fox
+cat
+[weather]
+morning mist
+evening sun
+```
+
+- `{animal}` と `{red|blue}` はシードに従って選択します。`{{animal|weather}}` はリスト名を選んでからその中の項目を選びます。空行と `#` で始まる行は無視します。
+- `{>weather}` は `list_index` の行を使い、最後まで進むと先頭に戻ります。0 が先頭です。実行ごとに順送りにするには、行番号の生成後の動作を `increment` に変更します。
+- `lists` は元の Studio の `anima-studio-lists.json` の内容も受け取れます。リストはワークフローに保存されます。共有する際は内容を確認してください。
+- 元のページの固定シードでの選択手順を使います。ブラウザの履歴やページのランダム選択の履歴は参照しません。
+
+## English quick start
+
+Clone this fork into `ComfyUI/custom_nodes`, restart ComfyUI and drag [Anima-Studio.json](Anima-Studio.json) into the editor. Install only one copy of Studio. Use **Anima Studio Loader → Anima Studio Generate → Preview Image**. Attach an image for a tiled redraw, or an image and mask to repaint white areas. Use the standard LoRA loader between Loader and Generate. **Anima Studio Prompt** also works independently with any text encoder. No additional packages are needed for generation.
+
+## Optional Studio page / 旧ページ
+
+専用ページ、ギャラリー、LoRA ライブラリの管理機能、プレビューの変更は初期状態で無効です。利用する場合だけ環境変数 `ANIMA_STUDIO_WEB=1` を設定して ComfyUI を起動します。ファイルの変更や削除を行うルートも有効になるため、外部に公開しないでください。
+
+Set `ANIMA_STUDIO_WEB=1` **before starting ComfyUI** to enable the original page and its file management routes. Keep it local. The following notes apply only to this optional mode. For WD tagging, install `onnxruntime` with ComfyUI's Python.
+
+### Original Studio page
 
 A control page for [ComfyUI](https://github.com/comfyanonymous/ComfyUI) built for the Anima
 models: prompts with lists and templates, a LoRA library, a detailer, inpaint, upscale and
@@ -7,17 +66,6 @@ ComfyUI API, so no ComfyUI tab has to be open.
 
 Languages: English and Russian ([README по-русски](README.ru.md)). A language is added with one
 file, see [docs/development.md](docs/development.md).
-
-## Install
-
-Put the folder into `ComfyUI/custom_nodes` (or install it from ComfyUI Manager when it is
-listed there), install the one dependency with the Python of ComfyUI and restart ComfyUI:
-
-```
-<ComfyUI>/.venv/Scripts/python -m pip install -r requirements.txt
-```
-
-(`onnxruntime` is needed only for booru tags; everything else works without it.)
 
 Open `/anima-studio`. If the Anima files are not there yet, the page says so and offers to
 download them: the model, the text encoder and the VAE from the
