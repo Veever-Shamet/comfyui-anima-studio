@@ -1,2 +1,1 @@
-# What ComfyUI does not bring: only for the booru tags of the "Describe" page and the tag completion
-onnxruntime
+# No extra dependencies for the workflow nodes. For the optional WD tagger, install onnxruntime.
